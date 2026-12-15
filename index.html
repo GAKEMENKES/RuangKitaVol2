@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -561,13 +561,149 @@ body {
   background: #2f2f2f;
   color: #ddd;
 }
+/* ===== TOAST & KONFIRMASI MODERN ===== */
+#toast-container{position:fixed;top:20px;right:20px;z-index:100000;display:flex;flex-direction:column;gap:10px;pointer-events:none;width:380px;max-width:calc(100vw - 32px)}
+.toast{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:12px;padding:14px 14px 16px 14px;border-radius:16px;background:rgba(28,28,30,.94);backdrop-filter:blur(14px);border:1px solid var(--bdr2);box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff;animation:toastIn .35s cubic-bezier(.2,.8,.2,1)}
+.toast.hide{animation:toastOut .25s ease forwards}
+.toast-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.toast-body{flex:1;font-size:13.5px;line-height:1.5;padding-top:6px;white-space:pre-line;word-break:break-word}
+.toast-x{background:none;border:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:4px}
+.toast-x:hover{color:#fff}
+.toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;animation:toastBar linear forwards}
+.toast.success .toast-ic{background:var(--ok-bg);color:var(--ok)}
+.toast.success .toast-bar{background:var(--ok)}
+.toast.error .toast-ic{background:var(--err-bg);color:#ff4a54}
+.toast.error .toast-bar{background:#ff4a54}
+.toast.warning .toast-ic{background:var(--warn-bg);color:var(--warn)}
+.toast.warning .toast-bar{background:var(--warn)}
+.toast.info .toast-ic{background:var(--info-bg);color:#3392ff}
+.toast.info .toast-bar{background:#3392ff}
+.toast.loading .toast-ic{background:var(--accl)}
+.toast-spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite}
+
+.cfm-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease}
+.cfm-box{background:#1c1c1e;border:1px solid var(--bdr2);border-radius:24px;padding:28px 26px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.9);animation:popIn .25s cubic-bezier(.2,.8,.2,1)}
+.cfm-ic{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--info-bg);color:#3392ff}
+.cfm-ic.danger{background:var(--err-bg);color:#ff4a54}
+.cfm-title{font-size:17px;font-weight:800;margin-bottom:6px}
+.cfm-msg{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:22px}
+.cfm-actions{display:flex;gap:10px}
+.cfm-actions button{flex:1;justify-content:center}
+
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px) scale(.95)}}
+@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:768px){
+  #toast-container{top:auto;bottom:95px;right:16px;left:16px;width:auto}
+}
+/* ===== DIALOG TENGAH LAYAR ===== */
+.cfm-ic.error{background:var(--err-bg);color:#ff4a54}
+.cfm-ic.warning{background:var(--warn-bg);color:var(--warn)}
+.cfm-ic.lobby{background:rgba(245,166,35,.18);color:#ffcf5c}
+.cfm-box{max-height:90vh;overflow-y:auto}
+.cfm-html{text-align:left;max-height:50vh;overflow-y:auto;padding-right:4px}
+.cfm-html b{color:#fff}
+.cfm-actions{flex-wrap:wrap}
+.cfm-actions button{min-width:150px}
+.cfm-actions button{font-family:var(--font);font-size:13.5px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+@media (max-width:480px){
+  .cfm-actions{flex-direction:column}
+  .cfm-actions button{width:100%}
+}
+.loan-item{background:#262626;border-left:3px solid var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;color:#ddd;line-height:1.7}
+
+/* ===== CARD & TOMBOL LOBBY C ===== */
+.rc-lobbyc{border:1.5px solid #f5a623 !important;background:linear-gradient(180deg,#2a1d08 0%,#181818 55%) !important;animation:lobbyGlow 2.6s ease-in-out infinite}
+.rc-lobbyc .rc-name{color:#ffcf5c}
+.lobbyc-strip{display:flex;align-items:center;gap:8px;padding:9px 16px;background:linear-gradient(90deg,#f5a623,#ffd978,#f5a623);background-size:200% 100%;animation:lobbyShine 3s linear infinite;color:#141414;font-size:12px;font-weight:800;letter-spacing:.4px}
+.btn-lobby{background:linear-gradient(135deg,#f5a623,#ffcf5c) !important;color:#141414 !important;border:none;padding:8px 16px;font-family:var(--font);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-lobby:hover{filter:brightness(1.1)}
+@keyframes lobbyGlow{0%,100%{box-shadow:0 4px 30px rgba(0,0,0,.5)}50%{box-shadow:0 0 30px 2px rgba(245,166,35,.4),0 4px 30px rgba(0,0,0,.5)}}
+@keyframes lobbyShine{to{background-position:-200% 0}}
+
+.ck.ck-estafet{border:2px solid var(--warn);background:var(--warn-bg)}
+.ck.ck-estafet small{display:block;margin-top:6px;padding:4px 8px;border-radius:6px;background:var(--warn);color:#141414;font-size:11px;font-weight:800;line-height:1.4}
+
+.ucard.ucard-lobbyc{border:2px solid #f5a623;background:linear-gradient(180deg,rgba(66,45,10,.95),rgba(24,24,24,.95) 70%);animation:ucardGlow 2s ease-in-out infinite}
+.ucard.ucard-lobbyc:hover{border-color:#ffd978}
+.ucard-lobbyc .ucard-event{color:#ffcf5c}
+@keyframes ucardGlow{
+  0%,100%{box-shadow:0 0 10px rgba(245,166,35,.35)}
+  50%{box-shadow:0 0 28px 4px rgba(245,166,35,.75)}
+}
+
+.btn-sec:disabled{opacity:.3;cursor:not-allowed}
+
+/* ===== TAMPILAN HP RINGKAS ===== */
+@media (max-width:768px){
+  /* Menu atas: padat, tidak tembus pandang, semua menu terlihat */
+  .topbar{background:#141414;padding:6px 8px;gap:4px;border-bottom:1px solid var(--bdr2)}
+  .logo img{height:26px!important}
+  #app-topbar > div:last-child{gap:0!important}
+  #app-topbar > div:last-child > div{display:none}
+  #app-topbar .nav{display:contents!important}
+  #app-topbar .nb{flex:1;flex-direction:column;justify-content:center;gap:1px;font-size:10.5px;padding:3px 0!important}
+  #app-topbar .nb i{font-size:17px!important}
+
+  /* Bagian pembuka */
+  .hero{padding:1rem;margin-bottom:.75rem}
+  .hero-tag{letter-spacing:1px;font-size:10px;margin-bottom:6px}
+  .hero h1{font-size:20px;margin-bottom:10px}
+  .hero p{display:none}
+  .hero-btns{flex-direction:row;gap:8px}
+  .btn-gold,.btn-ghost{padding:10px 8px;font-size:13px;gap:6px}
+
+  /* Statistik jadi satu baris */
+  .stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1rem}
+  .stat{padding:8px 4px;text-align:center}
+  .stat-lbl{font-size:8.5px;letter-spacing:0;margin-bottom:2px}
+  .stat-sub{display:none}
+
+  /* Judul bagian */
+  .sh{margin:0 0 8px}
+  .sh .st{font-size:15px}
+  .sh .st small{display:none}
+
+  /* Agenda & pengumuman: digulir di dalam kotaknya */
+  .today-wrap{gap:10px;margin-bottom:1rem}
+  .day-card{padding:12px}
+  .day-card-hd{margin-bottom:10px!important}
+  #today-section .tl{max-height:260px!important}
+  #today-section .day-card:last-child > div:last-child{max-height:180px!important}
+  .tl-item{margin-bottom:10px}
+  .tl-name{font-size:13px}
+  .tl-sub{font-size:11.5px}
+
+  /* Acara mendatang: geser ke samping */
+  .upcoming-grid{display:flex;overflow-x:auto;gap:10px;margin-bottom:1rem;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+  .upcoming-grid > div{flex:0 0 78%;scroll-snap-align:start}
+  .ucard{padding:12px}
+
+  /* Filter */
+  .filter-bar{gap:6px;margin-bottom:10px}
+  .filter-bar input{flex:1 1 100%;min-width:0}
+  .filter-bar select{flex:1}
+
+  /* Kartu ruangan lebih pendek */
+  .rooms-grid{gap:10px}
+  .rc-img{height:105px}
+  .rc-body{padding:10px 12px}
+  .rc-loc{margin-bottom:6px!important}
+  .rc-tags{flex-wrap:nowrap!important;overflow-x:auto;min-height:0!important;margin-bottom:8px!important}
+  .fac-tag{white-space:nowrap}
+  .rc-tooltip{display:none}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
-
+<div id="toast-container"></div>
 <div id="page-auth" class="page on" style="max-width: 450px; margin: 8vh auto; padding: 0 1.5rem;">
   <div id="auth-login-box" class="fc" style="background: rgba(24,24,24,0.95); padding: 35px;">
     <div style="display: flex; justify-content: center; margin-bottom: 25px;">
@@ -644,15 +780,7 @@ body {
           <option value="Farmasi">Farmasi</option>
           <option value="Elektromedis">Elektromedis</option>
           <option value="Keperawatan">Keperawatan</option>
-          <option value="Rekam Medis">Rekam Medis</option>
-          <option value="Casemix">Casemix</option>
-          <option value="MCU">MCU</option>
-          <option value="Komite Mutu">Komite Mutu</option>
-          <option value="Radioterapi">Radioterapi</option>
-          <option value="Kedokteran Nuklir">Kedokteran Nuklir</option>
           <option value="Laboratorium">Laboratorium</option>
-          <option value="Tim Insentif">Tim Insentif</option>
-          <option value="PPI">PPI</option>
         </select>
       </div>
       </div>
@@ -834,14 +962,36 @@ body {
     <div class="ckg" id="fac-list"><div style="color:var(--muted);font-size:13px">Pilih ruangan target terlebih dahulu untuk memunculkan fasilitas.</div></div>
   </div>
 
+    <div class="fc" id="lobbyc-box" style="display:none">
+    <div class="fc-title"><i class="ti ti-arrows-exchange"></i>Pinjam Fasilitas dari Ruangan Lain (Wajib untuk Lobby C)</div>
+    <div style="padding:12px 14px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.4);border-radius:12px;font-size:12.5px;line-height:1.6;margin-bottom:14px;color:#ffe3a8;">
+      <b>Wajib diisi.</b> Pilih minimal <b>1 TV atau 1 Speaker</b> dan <b>1 Mic</b>. Jika tidak ada ruangan yang menyediakannya pada jam acara Anda, Lobby C tidak dapat dibooking pada jam tersebut.
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+      Hanya ruangan yang kosong pada tanggal &amp; jam acara Anda yang ditampilkan. Fasilitas akan diambil dari ruangannya dan kembali setelah acara selesai.
+    </p>
+    <div id="lobbyc-list"></div>
+    <div id="lobbyc-count" style="margin-top:8px;font-size:13px;font-weight:700"></div>
+  </div>
+
   <div class="fc">
     <div class="fc-title"><i class="ti ti-notes"></i>Konfigurasi Tambahan Layout</div>
+    <div class="al al-warn" style="margin:0 0 16px 0;">
+  <i class="ti ti-alert-triangle"></i>
+  <span>Perhatian: Air mineral hanya disediakan untuk <b>acara eksternal & BOD</b>.</span>
+</div>
     <div class="form-grid">
-      <div class="fg"><label>TATA LETAK MEJA/KURSI</label>
+      <div class="fg" id="layout-default-wrap"><label>TATA LETAK MEJA/KURSI</label>
         <select id="f-layout">
           <option>Classroom</option><option>U-Shape</option><option>Theater</option>
           <option>Custom</option>
         </select>
+      </div>
+      <div class="fg full" id="layout-lobbyc-wrap" style="display:none">
+        <label>LINK GAMBAR LAYOUT MEJA/KURSI LOBBY C *</label>
+        <input type="url" id="f-layout-lobbyc" placeholder="https://... (tempel link gambar/denah layout yang Anda inginkan)" oninput="previewLobbyCLayout()">
+        <span style="font-size:11.5px;color:var(--muted);">Wajib diisi. Link harus diawali <b>https://</b> dan bisa dibuka oleh tim GA (misalnya link Google Drive yang dibagikan, atau link gambar lainnya).</span>
+        <div id="layout-lobbyc-preview" style="display:none;margin-top:8px;"></div>
       </div>
       <div class="fg"><label>CATATAN KHUSUS UNTUK TIM GA</label><input type="text" id="f-ganotes" placeholder="Permintaan kebersihan khusus, sound system, dll..."></div>
     </div>
@@ -915,15 +1065,7 @@ body {
           <option value="Farmasi">Farmasi</option>
           <option value="Elektromedis">Elektromedis</option>
           <option value="Keperawatan">Keperawatan</option>
-          <option value="Rekam Medis">Rekam Medis</option>
-          <option value="Casemix">Casemix</option>
-          <option value="MCU">MCU</option>
-          <option value="Komite Mutu">Komite Mutu</option>
-          <option value="Radioterapi">Radioterapi</option>
-          <option value="Kedokteran Nuklir">Kedokteran Nuklir</option>
           <option value="Laboratorium">Laboratorium</option>
-          <option value="Tim Insentif">Tim Insentif</option>
-          <option value="PPI">PPI</option>
         </select>
       </div>
 
@@ -1078,7 +1220,88 @@ body {
 </div>
 
 <script>
+// ==========================================
+// NOTIFIKASI MODERN (TOAST) & KONFIRMASI
+// ==========================================
+const TOAST_ICONS = { success:'ti-circle-check', error:'ti-alert-circle', warning:'ti-alert-triangle', info:'ti-info-circle' };
 
+function showToast(msg, type = 'info', duration = 4500) {
+  const box = document.getElementById('toast-container');
+  if (!box) return null;
+  // buang emoji di awal pesan karena sudah diganti ikon
+  const clean = String(msg ?? '').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
+
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type === 'loading' ? '<div class="toast-spin"></div>' : `<i class="ti ${TOAST_ICONS[type] || TOAST_ICONS.info}"></i>`;
+  t.innerHTML = `<div class="toast-ic">${icon}</div><div class="toast-body"></div>`
+    + (type === 'loading' ? '' : '<button type="button" class="toast-x" aria-label="Tutup">&times;</button>')
+    + (duration > 0 ? `<div class="toast-bar" style="animation-duration:${duration}ms"></div>` : '');
+  t.querySelector('.toast-body').textContent = clean;
+  const x = t.querySelector('.toast-x');
+  if (x) x.onclick = () => hideToast(t);
+
+  box.appendChild(t);
+  while (box.children.length > 4) box.firstElementChild.remove();
+  if (duration > 0) setTimeout(() => hideToast(t), duration);
+  return t;
+}
+
+function hideToast(t) {
+  if (!t || !t.parentNode) return;
+  t.classList.add('hide');
+  setTimeout(() => t.remove(), 250);
+}
+
+// Semua alert() lama otomatis menjadi toast (tidak memblokir halaman)
+window.alert = function (msg) {
+  const text = String(msg ?? '');
+  const low = text.toLowerCase();
+  let type = 'info';
+  if (/gagal|ditolak|error|❌|terlalu besar|tidak valid/.test(low)) type = 'error';
+  else if (/berhasil|sukses|tersimpan|✅|dikunci|direkam|diperbarui|dihapus/.test(low)) type = 'success';
+  else if (/silakan|mohon|harap|belum|perhatian|maaf|tidak ada|⚠️/.test(low)) type = 'warning';
+  showToast(text, type, type === 'error' ? 6000 : 4500);
+};
+
+// Pengganti confirm(): pakai dengan  if (await uiConfirm('...'))
+function uiConfirm(message, opts = {}) {
+  const { title = 'Konfirmasi', okText = 'Ya, Lanjutkan', cancelText = 'Batal', danger = true } = opts;
+  return new Promise(resolve => {
+    const bg = document.createElement('div');
+    bg.className = 'cfm-bg';
+    bg.innerHTML = `
+      <div class="cfm-box" role="dialog" aria-modal="true">
+        <div class="cfm-ic ${danger ? 'danger' : ''}"><i class="ti ${danger ? 'ti-alert-triangle' : 'ti-help-circle'}"></i></div>
+        <div class="cfm-title"></div>
+        <div class="cfm-msg"></div>
+        <div class="cfm-actions">
+          <button type="button" class="btn-sec cfm-cancel"></button>
+          <button type="button" class="btn-pri cfm-ok"></button>
+        </div>
+      </div>`;
+    bg.querySelector('.cfm-title').textContent = title;
+    bg.querySelector('.cfm-msg').textContent = message;
+    bg.querySelector('.cfm-cancel').textContent = cancelText;
+    bg.querySelector('.cfm-ok').textContent = okText;
+
+    const onKey = e => { if (e.key === 'Escape') close(false); };
+    const close = val => {
+      document.removeEventListener('keydown', onKey);
+      bg.style.transition = 'opacity .15s';
+      bg.style.opacity = '0';
+      setTimeout(() => bg.remove(), 150);
+      resolve(val);
+    };
+    bg.querySelector('.cfm-ok').onclick = () => close(true);
+    bg.querySelector('.cfm-cancel').onclick = () => close(false);
+    bg.addEventListener('click', e => { if (e.target === bg) close(false); });
+    document.addEventListener('keydown', onKey);
+
+    document.body.appendChild(bg);
+    bg.querySelector('.cfm-cancel').focus();
+  });
+}
 function exploreRoomsFirst() {
   document.querySelectorAll('.nav .nb').forEach(b => b.classList.remove('on'));
   document.getElementById('nav-book')?.classList.add('on');
@@ -1086,6 +1309,50 @@ function exploreRoomsFirst() {
   document.getElementById('page-home').classList.add('on');
   renderRooms();
   document.querySelector('.filter-bar')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const DIALOG_ICONS = { error:'ti-alert-circle', warning:'ti-alert-triangle', info:'ti-info-circle', lobby:'ti-star-filled' };
+
+// Dialog di tengah layar. Mengembalikan id tombol yang diklik (atau null jika ditutup)
+function uiDialog({ type = 'info', title = '', html = '', buttons = [{ id: 'ok', text: 'Mengerti', cls: 'btn-pri' }] }) {
+  return new Promise(resolve => {
+    const bg = document.createElement('div');
+    bg.className = 'cfm-bg';
+    bg.innerHTML = `
+      <div class="cfm-box" role="dialog" aria-modal="true">
+        <div class="cfm-ic ${type}"><i class="ti ${DIALOG_ICONS[type] || DIALOG_ICONS.info}"></i></div>
+        <div class="cfm-title"></div>
+        <div class="cfm-msg cfm-html"></div>
+        <div class="cfm-actions"></div>
+      </div>`;
+    bg.querySelector('.cfm-title').textContent = title;
+    bg.querySelector('.cfm-html').innerHTML = html;
+
+    const onKey = e => { if (e.key === 'Escape') close(null); };
+    const close = val => {
+      document.removeEventListener('keydown', onKey);
+      bg.style.transition = 'opacity .15s';
+      bg.style.opacity = '0';
+      setTimeout(() => bg.remove(), 150);
+      resolve(val);
+    };
+    const act = bg.querySelector('.cfm-actions');
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls || 'btn-sec';
+      btn.innerHTML = b.text;
+      btn.onclick = () => close(b.id);
+      act.appendChild(btn);
+    });
+    bg.addEventListener('click', e => { if (e.target === bg) close(null); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(bg);
+  });
 }
 
 // ==========================================
@@ -1274,7 +1541,8 @@ async function fetchBookingsFromCloud() {
       
       if (customRoomsData) {
         // Ambil data murni dari Firebase
-        rooms = Object.values(customRoomsData).filter(r => r !== null);
+        rooms = Object.values(customRoomsData).filter(r => r !== null)
+  .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
         
         // Terapkan status Maintenance jika ada
         if (cloudRooms) {
@@ -1500,29 +1768,42 @@ function switchAuthMode(mode) {
   document.getElementById('reg-alert').innerHTML = '';
 }
 
+let adminSheet = 1;
+const ADMIN_PER_SHEET = 10;
+
 function renderAdminTable() {
-  const sorted = [...bookings].sort((a,b) => a.date < b.date ? 1 : -1);
+  const sorted = [...bookings].sort((a, b) => a.date < b.date ? 1 : -1);
+  const total = Math.max(1, Math.ceil(sorted.length / ADMIN_PER_SHEET));
+  adminSheet = Math.min(adminSheet, total);
+  const rows = sorted.slice((adminSheet - 1) * ADMIN_PER_SHEET, adminSheet * ADMIN_PER_SHEET);
+  const status = x => `<td style="color:${x ? 'var(--ok)' : 'var(--err)'}">${x ? '✓ ' + x.time : '❌ No'}</td>`;
+
   document.getElementById('t-bk').innerHTML = `
-    <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
-      <button class="btn-wa" onclick="archiveOldBookings()" style="background:#404040; border:1px solid #555;">
-        <i class="ti ti-archive"></i> Arsipkan Data > 3 Bulan
-      </button>
+    <div style="display:flex;justify-content:flex-end;margin:15px 0;">
+      <button class="btn-wa" onclick="archiveOldBookings()" style="background:#404040;"><i class="ti ti-archive"></i> Arsipkan Data > 3 Bulan</button>
     </div>
-    <table class="at" style="width:100%; margin-top:15px;"><thead><tr><th>ID Berkas</th><th>Agenda</th><th>Level</th><th>Pemohon</th><th>BA Masuk</th><th>BA Keluar</th><th>Aksi</th></tr></thead><tbody>
-    ${sorted.map(b=>`<tr>
-      <td>${b.id}</td>
-      <td><b>${b.eventName}</b></td>
-      <td>${getLvlBadgeHtml(b.meetingLevel)}</td>
-      <td>${b.applicantName}</td>
-      <td style="color:${b.baCheckIn?'var(--ok)':'var(--err)'}">${b.baCheckIn?'✓ '+b.baCheckIn.time:'❌ No'}</td>
-      <td style="color:${b.baCheckOut?'var(--ok)':'var(--err)'}">${b.baCheckOut?'✓ '+b.baCheckOut.time:'❌ No'}</td>
-      <td><button class="bic del" onclick="delBk('${b.id}')"><i class="ti ti-trash"></i></button></td>
-    </tr>`).join('')}</tbody></table>`;
+    <div style="overflow-x:auto;">
+      <table class="at" style="width:100%;">
+        <thead><tr><th>ID Berkas</th><th>Agenda</th><th>Level</th><th>Pemohon</th><th>BA Masuk</th><th>BA Keluar</th><th>Aksi</th></tr></thead>
+        <tbody>${rows.map(b => `<tr>
+          <td>${b.id}</td><td><b>${escHtml(b.eventName)}</b></td><td>${getLvlBadgeHtml(b.meetingLevel)}</td><td>${escHtml(b.applicantName)}</td>
+          ${status(b.baCheckIn)}${status(b.baCheckOut)}
+          <td><button class="bic del" onclick="delBk('${b.id}')"><i class="ti ti-trash"></i></button></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;">
+  <button class="btn-sec" style="padding:8px 14px;" ${adminSheet === 1 ? 'disabled' : ''}
+    onclick="adminSheet--;renderAdminTable()"><i class="ti ti-chevron-left"></i> Sebelumnya</button>
+  <span style="font-size:13px;color:var(--muted);">Halaman <b style="color:#fff;">${adminSheet}</b> dari ${total}</span>
+  <button class="btn-sec" style="padding:8px 14px;" ${adminSheet === total ? 'disabled' : ''}
+    onclick="adminSheet++;renderAdminTable()">Berikutnya <i class="ti ti-chevron-right"></i></button>
+</div>`;
 }
 
 async function archiveOldBookings() {
   if (!confirm('Pindahkan jadwal yang lebih dari 3 bulan dan berstatus selesai ke Arsip? Data ini akan dipindahkan agar sistem utama tetap ringan.')) return;
-  
+  if (!(await uiConfirm('Pindahkan jadwal yang lebih dari 3 bulan dan berstatus selesai ke Arsip? Data ini akan dipindahkan agar sistem utama tetap ringan.', { title: 'Arsipkan Data Lama', okText: 'Ya, Arsipkan', danger: false }))) return;
   const threeMonthsAgo = new Date();
   threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
   const cutoffDate = threeMonthsAgo.toISOString().split('T')[0];
@@ -1558,7 +1839,7 @@ if (document.activeElement &&
   let currentRoom = { name: '', location: '', capacity: '', floor: '', facilities: [] };
   if (isEditMode) { const found = rooms.find(r => r.id === editId); if (found) currentRoom = found; }
   const facString = Array.isArray(currentRoom.facilities) ? currentRoom.facilities.join(', ') : '';
-
+  const fixedString = Array.isArray(currentRoom.fixedFacilities) ? currentRoom.fixedFacilities.join(', ') : '';
   let html = `
     <div class="fc" style="margin-top:20px;">
       <div class="fc-title"><i class="ti ${isEditMode ? 'ti-edit' : 'ti-plus'}"></i> ${isEditMode ? 'Edit Master Ruangan' : 'Tambah Ruangan Baru'}</div>
@@ -1568,17 +1849,25 @@ if (document.activeElement &&
         <div class="fg"><label>Kapasitas Maksimal *</label><input type="number" id="m-room-cap" value="${currentRoom.capacity}"></div>
         <div class="fg"><label>Posisi Lantai *</label><input type="number" id="m-room-floor" value="${currentRoom.floor}"></div>
         <div class="fg full">
-          <label>Upload Foto Ruangan (Format: JPG/PNG, Maks 500KB) *</label>
+          <label>Upload Foto Ruangan (JPG/PNG, otomatis dikompres) *</label>
           <input type="file" id="m-room-file" accept="image/*" style="padding: 8px 14px;">
           <input type="hidden" id="m-room-img-hidden" value="${currentRoom.image || ''}">
           ${currentRoom.image ? `<div style="margin-top:5px; font-size:11px; color:var(--ok);">✓ Sudah ada foto tersimpan</div>` : ''}
         </div>
         <div class="fg full"><label>Fasilitas Penunjang (Gunakan tanda koma pembatas) *</label><input type="text" id="m-room-fac" value="${facString}"></div>
-        
+        <div class="fg full">
+          <label>🔒 Fasilitas Permanen / Tidak Bisa Dipindah ke Lobby C (opsional)</label>
+          <input type="text" id="m-room-fixed" value="${fixedString}" placeholder="Contoh: Speaker Auditorium, Mic Auditorium">
+          <span style="font-size:11.5px;color:var(--muted);">Tulis persis sama dengan nama di kolom Fasilitas Penunjang, pisahkan dengan koma.</span>
+        </div>
         <!-- ✅ TAMBAHAN BARU: CHECKBOX HYBRID -->
         <div class="fg full" style="flex-direction: row; align-items: center; gap: 10px; background: #262626; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--bdr2);">
           <input type="checkbox" id="m-room-hybrid" ${currentRoom.isHybrid ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--acc);">
           <label for="m-room-hybrid" style="cursor: pointer; font-size: 13.5px; color: #fff; text-transform: none; margin: 0; font-weight: 600;">Centang jika ruangan ini mendukung Hybrid Meeting (Zoom, Teleconference, dll)</label>
+        </div>
+        <div class="fg full" style="flex-direction: row; align-items: center; gap: 10px; background: #262626; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--bdr2);">
+          <input type="checkbox" id="m-room-lobbyc" ${currentRoom.isLobbyC ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--acc);">
+          <label for="m-room-lobbyc" style="cursor: pointer; font-size: 13.5px; color: #fff; text-transform: none; margin: 0; font-weight: 600;">Tandai sebagai Lobby C (booking boleh meminjam TV/Speaker/Mic dari ruangan lain)</label>
         </div>
       </div>
       <div class="form-actions" style="margin-top:15px;">
@@ -1593,6 +1882,29 @@ if (document.activeElement &&
       </td></tr>`).join('')}</tbody>
     </table>`;
   document.getElementById('t-rm').innerHTML = html;
+  const tbody = document.querySelector('#t-rm tbody');
+Array.from(tbody.rows).forEach((tr, i) => {
+  tr.dataset.id = rooms[i].id;
+  tr.cells[0].insertAdjacentHTML('afterbegin',
+    '<i class="ti ti-grip-vertical drag-handle" style="cursor:grab;margin-right:10px;touch-action:none;"></i>');
+});
+new Sortable(tbody, { handle: '.drag-handle', animation: 150, onEnd: saveRoomOrder });
+}
+
+async function saveRoomOrder() {
+  const ids = Array.from(document.querySelectorAll('#t-rm tbody tr')).map(tr => tr.dataset.id);
+  const updates = {};
+  ids.forEach((id, i) => {
+    rooms.find(r => r.id === id).order = i;
+    updates[`${id}/order`] = i;
+  });
+  rooms.sort((a, b) => a.order - b.order);
+  try {
+    await firebase.database().ref('rooms_data').update(updates);
+    showToast('Urutan ruangan tersimpan.', 'success');
+  } catch (e) {
+    showToast('Gagal menyimpan urutan ruangan.', 'error');
+  }
 }
 
 async function handleRegister() {
@@ -1755,6 +2067,7 @@ if (!r.facilities) return [];
 }
 
 function go(name) {
+  if (name !== 'book') lobbyCAck = false;
   if (name === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
     alert('Akses Ditolak: Anda tidak memiliki otoritas Administrator GA!');
     return;
@@ -2001,6 +2314,11 @@ async function checkAndSendBAReminders() {
     }
   }
 }
+
+function lobbyCClass(b) {
+  return rooms.find(r => r.id === b.roomId)?.isLobbyC ? 'ucard-lobbyc' : '';
+}
+
 function renderUpcoming() {
   const today = todayStr(), now = new Date(), ns = now.toTimeString().slice(0,5);
   const todayFut = bookings.filter(b => b.date===today && b.startTime > ns);
@@ -2013,7 +2331,7 @@ function renderUpcoming() {
   }
   document.getElementById('upcoming-section').innerHTML = all.map(b => {
     const currentStatus = getDynamicStatus(b);
-    return `<div class="ucard">
+    return `<div class="ucard ${lobbyCClass(b)}">
       <div class="ucard-date">${b.date === today ? 'Hari ini' : fmtDate(b.date)}</div>
       <div class="ucard-event">${b.eventName}</div>
       <div class="ucard-room" style="margin-bottom: 6px;">🏢 ${b.roomName}</div>
@@ -2040,7 +2358,7 @@ function renderMonthly() {
     return;
   }
   document.getElementById('monthly-section').innerHTML = monthBks.map(b => `
-    <div class="ucard">
+    <div class="ucard ${lobbyCClass(b)}">
       <div class="ucard-date">${fmtDate(b.date)}</div>
       <div class="ucard-event">${b.eventName}</div>
       <div class="ucard-room" style="margin-bottom: 6px;">🏢 ${b.roomName}</div>
@@ -2075,7 +2393,9 @@ const isHybrid = r.isHybrid || facs.some(f => f.toLowerCase().includes('hybrid')
   const hybridBadgeHtml = isHybrid 
     ? `<div style="position:absolute; top:12px; left:12px; background:rgba(0, 113, 235, 0.85); color:#fff; font-size:11px; padding:4px 10px; border-radius:8px; font-weight:700; display:flex; align-items:center; gap:5px; border:1px solid #3392ff; z-index:2; backdrop-filter:blur(4px);"><i class="ti ti-video"></i> Hybrid Friendly</div>` 
     : '';
-
+  const lobbyBadgeHtml = r.isLobbyC
+    ? `<div style="position:absolute; bottom:12px; left:12px; background:rgba(245,166,35,0.9); color:#141414; font-size:11px; padding:4px 10px; border-radius:8px; font-weight:800; display:flex; align-items:center; gap:5px; z-index:2;"><i class="ti ti-arrows-exchange"></i> Lobby C • Bisa Pinjam Fasilitas</div>`
+    : '';
     const today = todayStr();
     const roomBookings = bookings
       .filter(b => b.roomId === r.id && b.date >= today)
@@ -2108,6 +2428,12 @@ const isHybrid = r.isHybrid || facs.some(f => f.toLowerCase().includes('hybrid')
 
     const currentActive = todayBookings.find(b => ns >= b.startTime && ns <= b.endTime && !b.baCheckOut);
     const nextScheduled = todayBookings.filter(b => b.startTime > ns).sort((a,b) => a.startTime > b.startTime ? 1 : -1)[0];
+        // Fasilitas dipinjam Lobby C hari ini dan acaranya belum selesai
+        const nowMinR = now.getHours() * 60 + now.getMinutes();
+    const borrowedUpcoming = bookings
+      .filter(b => b.date === today && Array.isArray(b.borrowedItems) &&
+                   b.borrowedItems.some(i => i.roomId === r.id) && nowMinR < loanWindow(b).end)
+      .sort((a, b) => a.startTime > b.startTime ? 1 : -1)[0];
 
     let footerStatusHtml = '';
     let actionButtonHtml = '';
@@ -2124,6 +2450,11 @@ const isHybrid = r.isHybrid || facs.some(f => f.toLowerCase().includes('hybrid')
           <div class="rc-status" style="color:var(--acc); font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;">
             <i class="ti ti-player-play" style="font-size:16px;"></i> <b>ON AIR ${currentActive.endTime}</b>
           </div>`;
+      } else if (borrowedUpcoming) {
+        footerStatusHtml = `
+          <div class="rc-status" style="color:var(--warn); font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;">
+            <i class="ti ti-arrows-exchange" style="font-size:16px;"></i> <b>Fasilitas dipinjam Lobby C s/d ${minToTime(loanWindow(borrowedUpcoming).end)}</b>
+          </div>`;
       } else if (nextScheduled) {
         footerStatusHtml = `
           <div class="rc-status" style="color:var(--warn); font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;">
@@ -2135,10 +2466,12 @@ const isHybrid = r.isHybrid || facs.some(f => f.toLowerCase().includes('hybrid')
             <i class="ti ti-circle-check" style="font-size:16px;"></i> <b>Ready To Use</b>
           </div>`;
       }
-      actionButtonHtml = `<button class="btn-bk" style="background:var(--acc); color:#fff; border:none; padding:8px 16px; font-weight:700; border-radius:12px; cursor:pointer;">Booking</button>`;
+      actionButtonHtml = r.isLobbyC
+        ? `<button class="btn-bk btn-lobby"><i class="ti ti-star-filled"></i> Booking</button>`
+        : `<button class="btn-bk" style="background:var(--acc); color:#fff; border:none; padding:8px 16px; font-weight:700; border-radius:12px; cursor:pointer;">Booking</button>`;
     }
 
-    return `<div class="rc" onclick="openBF('${r.id}')">
+        return `<div class="rc ${r.isLobbyC ? 'rc-lobbyc' : ''}" onclick="openBF('${r.id}')">
       <div class="rc-tooltip">
         <div class="tt-title"><i class="ti ti-clock-play"></i> Rincian Agenda Pemakaian</div>
         ${tooltipHtml}
@@ -2149,13 +2482,14 @@ const isHybrid = r.isHybrid || facs.some(f => f.toLowerCase().includes('hybrid')
         <div class="cap-badge"><i class="ti ti-users" style="font-size:12px"></i> Maks ${r.capacity} Staf</div>
 ${hybridBadgeHtml}
       </div>
+${r.isLobbyC ? `<div class="lobbyc-strip"><i class="ti ti-star-filled"></i> KHUSUS ACARA BESAR • MIN. ${LOBBYC_MIN_ATT} PESERTA</div>` : ''}
       <div class="rc-body">
         <div class="rc-name" style="font-size:18px; font-weight:700; margin-bottom:4px;">${r.name}</div>
         <div class="rc-loc" style="font-size:12.5px; color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:4px;">
           <i class="ti ti-map-pin"></i> ${r.location}
         </div>
         <div class="rc-tags" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; min-height:54px; align-content:flex-start;">
-          ${facs.map(f=>`<span class="fac-tag" style="font-size:11px; background:#262626; color:#cccccc; padding:4px 8px; border-radius:6px;">${f}</span>`).join('')}
+          ${facs.map(f=>`<span class="fac-tag" style="font-size:11px; background:#262626; color:#cccccc; padding:4px 8px; border-radius:6px;">${isFixedFacility(r, f) ? '🔒 ' : ''}${f}</span>`).join('')}
         </div>
         <div class="rc-footer" style="display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid var(--bdr);">
           ${footerStatusHtml}
@@ -2308,7 +2642,8 @@ function openBAModalOpen(id, type) {
     : `<i class="ti ti-logout" style="color: var(--acc); margin-right: 8px;"></i>BA Serah Terima Keluar (Selesai Rapat)`;
 
   const rm = rooms.find(r => r.id === b.roomId);
-  const facs = getFacs(rm);
+  const missingNames = (b.missingFacilities || []).map(x => x.name);
+  const facs = getFacs(rm).filter(f => !missingNames.includes(f));
 
   let html = `
     <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">
@@ -2367,7 +2702,8 @@ async function submitBAData() {
 
   const b = bookings[idx];
   const rm = rooms.find(r => r.id === b.roomId);
-  const facs = getFacs(rm);
+  const missingNames = (b.missingFacilities || []).map(x => x.name);
+  const facs = getFacs(rm).filter(f => !missingNames.includes(f));
   
   const note = document.getElementById('ba-notes').value.trim();
   const timeNow = new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
@@ -2463,7 +2799,24 @@ async function submit() {
   
   if (!rid||!date||!s||!e||!ev||!lvl) { el.innerHTML = `<div class="al al-warn">Mohon isi semua data bertanda bintang wajib!</div>`; return; }
   if (s >= e) { el.innerHTML = `<div class="al al-warn">Waktu penyelesaian terbalik!</div>`; return; }
-
+  // --- LOBBY C: acara kecil diingatkan agar pakai ruangan lain ---
+  const lobbyRoomChk = rooms.find(r => r.id === rid);
+  if (lobbyRoomChk && lobbyRoomChk.isLobbyC) {
+    const att = parseInt(document.getElementById('f-att').value) || 0;
+    if (att < LOBBYC_MIN_ATT) {
+      const pick = await uiDialog({
+        type: 'lobby',
+        title: 'Acara Anda Terlalu Kecil untuk Lobby C',
+        html: `<p style="margin-bottom:10px;">Jumlah peserta yang Anda isi: <b>${att} orang</b>. Lobby C dikhususkan untuk acara besar (minimal <b>${LOBBYC_MIN_ATT} peserta</b>).</p>
+               <p>Memakai Lobby C berarti TV, speaker, atau mic ruangan lain ikut dipinjam. Untuk acara yang lebih kecil, <b>sebaiknya gunakan ruangan lain</b>.</p>`,
+        buttons: [
+          { id: 'other',    text: '<i class="ti ti-arrow-back-up"></i> Booking Ruangan Lain', cls: 'btn-sec' },
+          { id: 'continue', text: '<i class="ti ti-star-filled"></i> Tetap Booking Lobby C', cls: 'btn-lobby' }
+        ]
+      });
+      if (pick !== 'continue') { if (pick === 'other') goToOtherRooms(); return; }
+    }
+  }
   el.innerHTML = `<div class="al al-warn">⏳ Memeriksa ketersediaan ruangan secara real-time...</div>`;
   await fetchBookingsFromCloud();
 
@@ -2489,15 +2842,124 @@ if (targetRoomMaintenance && targetRoomMaintenance.scheduledMaintenance) {
     return;
   }
 
+    // --- LOBBY C: fasilitas pinjaman & layout WAJIB diisi ---
+  const lobbyRoomReq = rooms.find(r => r.id === rid);
+  if (lobbyRoomReq && lobbyRoomReq.isLobbyC) {
+    const req = checkLobbyCRequirement(collectBorrowedItems());
+    if (!req.ok) {
+      el.innerHTML = `<div class="al al-err">❌ <b>Fasilitas pinjaman wajib diisi.</b><br><br>
+        Untuk Lobby C Anda harus memilih <b>${req.missing.join(' dan ')}</b> dari ruangan lain.<br>
+        Jika tidak ada ruangan yang menyediakannya pada jam ini, Lobby C tidak dapat dibooking. Silakan pilih jam lain.</div>`;
+      return;
+    }
+       const layoutLink = document.getElementById('f-layout-lobbyc').value.trim();
+    if (!layoutLink) {
+      el.innerHTML = `<div class="al al-warn">⚠️ <b>Link layout wajib diisi.</b> Tempel link gambar layout meja/kursi yang Anda inginkan untuk Lobby C.</div>`;
+      return;
+    }
+    if (!isValidUrl(layoutLink)) {
+      el.innerHTML = `<div class="al al-warn">⚠️ <b>Link layout tidak valid.</b> Pastikan link diawali <b>https://</b> dan salin utuh dari browser.</div>`;
+      return;
+    }
+  }
+    // --- LOBBY C: fasilitas ruangan ini dipinjam di jam yang dipilih ---
+  let missingFacilities = [];
+  const loanConf = getLoanConflicts(rid, date, s, e);
+  if (loanConf.length) {
+    const rows = loanConf.map(l => `
+      <div class="loan-item">
+        📌 <b>${escHtml(l.event)}</b> (${escHtml(l.lobbyRoom)})<br>
+        📅 ${fmtDate(l.date)} &nbsp; ⏰ ${l.start}–${l.end} WIB<br>
+        🔄 Fasilitas diambil: <b>${escHtml(l.items.join(', '))}</b><br>
+        📤 Diambil: <b>${l.takenAt} WIB</b><br>
+        ✅ Kembali ke ruangan: <b>${l.returnAt} WIB</b>
+      </div>`).join('');
+    const lim = getSafeLimits(rid, date, s, e);
+const saran = [
+  lim.from > 0 ? `selesai paling lambat ${minToTime(lim.from)}` : '',
+  lim.to < 1440 ? `mulai ${minToTime(lim.to)} atau setelahnya` : ''
+].filter(Boolean).join(', atau ') || 'tanggal lain';
+    const pick = await uiDialog({
+      type: 'warning',
+      title: 'Fasilitas Ruangan Sedang Dipinjam',
+      html: `<p style="margin-bottom:12px;">Fasilitas ruangan <b>${escHtml(targetRoomMaintenance.name)}</b> diambil untuk acara Lobby C pada jam yang Anda pilih:</p>${rows}
+        <p style="margin-top:12px;"><b>Pilihan Anda:</b></p>
+        <p style="margin-top:6px;">1. <b>Booking Tanpa Fasilitas</b>: tetap di jam yang sama, ruangan dipakai tanpa fasilitas di atas.</p>
+        <p style="margin-top:6px;">2. <b>Pilih Jam Lain</b>: ${saran}.</p>`,
+      buttons: [
+        { id: 'other',    text: '<i class="ti ti-clock"></i> Pilih Jam Lain', cls: 'btn-sec' },
+        { id: 'continue', text: '<i class="ti ti-check"></i> Booking Tanpa Fasilitas', cls: 'btn-pri' }
+      ]
+    });
+        if (pick !== 'continue') {
+      // Jam di form dibiarkan seperti semula. Arahkan user ke kolom jam untuk mengubahnya.
+      const startEl = document.getElementById('f-start');
+      document.getElementById('sch-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (startEl) {
+        startEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        startEl.focus();
+        startEl.style.transition = 'box-shadow .3s, border-color .3s';
+        startEl.style.borderColor = 'var(--warn)';
+        startEl.style.boxShadow = '0 0 0 3px rgba(245,166,35,.35)';
+        setTimeout(() => { startEl.style.borderColor = ''; startEl.style.boxShadow = ''; }, 2500);
+      }
+      showToast('Silakan ubah jam. Fasilitas kembali ke ruangan pukul ' + minToTime(lastReturn) + ' WIB.', 'info', 6000);
+      return;
+    }
+    missingFacilities = loanConf.flatMap(l => l.items.map(n => ({ name: n, event: l.event, returnAt: l.returnAt })));
+  }
+
+  // --- LOBBY C: validasi ulang barang yang dipinjam ---
+  const borrowedItems = (targetRoomMaintenance && targetRoomMaintenance.isLobbyC) ? collectBorrowedItems() : [];
+  const lenderIds = [...new Set(borrowedItems.map(i => i.roomId))];
+  for (const lid of lenderIds) {
+    const lr = rooms.find(r => r.id === lid);
+    if (!lr || !isRoomFreeForLending(lr, date, s, e)) {
+      el.innerHTML = `<div class="al al-err">❌ Ruangan <b>${lr ? lr.name : '-'}</b> sudah tidak tersedia untuk dipinjam fasilitasnya (baru saja dibooking orang lain). Silakan pilih ulang.</div>`;
+      renderLobbyCBorrow();
+      return;
+    }
+  }
+
  const ttdDataUrl = currentUser.signature;
   if (!ttdDataUrl) { 
       el.innerHTML = `<div class="al al-err">Silakan lengkapi Tanda Tangan Anda di menu Edit Profil (Pojok Kanan Atas) terlebih dahulu.</div>`; 
       return; 
   }
+    // --- LOBBY C: konfirmasi akhir fasilitas & jumlah yang dipinjam ---
+  if (targetRoomMaintenance && targetRoomMaintenance.isLobbyC) {
+    const byRoom = {};
+    borrowedItems.forEach(i => { (byRoom[i.roomName] = byRoom[i.roomName] || []).push(i.itemName || i.item); });
+    const totals = LOBBYC_ITEMS.map(def => {
+      const n = borrowedItems.filter(i => i.itemKey === def.key).length;
+      return n ? `${n} ${def.label}` : '';
+    }).filter(Boolean).join(', ');
+    const rowsHtml = Object.entries(byRoom).map(([room, items]) => `
+      <div class="loan-item">🏢 Dari <b>${escHtml(room)}</b><br>🔄 ${items.map(escHtml).join(', ')}</div>`).join('');
+    const returnAt = minToTime(timeToMin(e) + LOAN_POST_MIN);
+
+    const pick = await uiDialog({
+      type: 'lobby',
+      title: 'Pastikan Fasilitas yang Dipinjam',
+      html: `<p style="margin-bottom:10px;">Anda akan meminjam fasilitas dari ruangan lain untuk acara Lobby C. <b>Periksa kembali nama fasilitas dan jumlahnya:</b></p>
+        ${rowsHtml}
+        <p style="margin-top:10px;">Total dipinjam: <b>${escHtml(totals)}</b></p>
+        <p style="margin-top:8px;font-size:12.5px;color:var(--muted);">Fasilitas akan diambil oleh tim GA dan dikembalikan ke ruangan asal sekitar pukul <b>${returnAt} WIB</b>.</p>`,
+      buttons: [
+        { id: 'back', text: '<i class="ti ti-arrow-back-up"></i> Periksa Lagi', cls: 'btn-sec' },
+        { id: 'ok',   text: '<i class="ti ti-check"></i> Ya, Sudah Benar',     cls: 'btn-lobby' }
+      ]
+    });
+    if (pick !== 'ok') return;
+  }
   const eventType = document.getElementById('f-type').value;
   const eventAttendees = document.getElementById('f-notes').value.trim() || '-';
   const participantCount = document.getElementById('f-att').value || '0'; // <--- TAMBAHAN BARU
-  const roomLayout = document.getElementById('f-layout').value;
+    const isLobbyTarget = !!(targetRoomMaintenance && targetRoomMaintenance.isLobbyC);
+  const roomLayout = isLobbyTarget
+    ? 'Custom (sesuai link gambar)'
+    : document.getElementById('f-layout').value;
+  const layoutImg = isLobbyTarget ? document.getElementById('f-layout-lobbyc').value.trim() : '';
   const gaNotesInput = document.getElementById('f-ganotes').value.trim() || '-';
   
   const rm = rooms.find(r => r.id === rid);
@@ -2509,13 +2971,16 @@ if (targetRoomMaintenance && targetRoomMaintenance.scheduledMaintenance) {
     eventAttendees: eventAttendees,
     participantCount: participantCount, // <--- TAMBAHAN BARU DISIMPAN KE FIREBASE
     roomLayout: roomLayout,
-    gaNotes: gaNotesInput
+    gaNotes: gaNotesInput,
+    borrowedItems: borrowedItems,
+    missingFacilities: missingFacilities,
+    roomLayoutImg: layoutImg
   };
   
   el.innerHTML = `<div class="al al-warn">⏳ Menyimpan booking ke server...</div>`;
 
   try {
-    const result = await fbPost('bookings', bk);
+    const result = await simpanTanpaBentrok(bk);
     bk._fbKey = result.name;
     bookings.push(bk);
     el.innerHTML = '';
@@ -2538,8 +3003,10 @@ Tanggal		: ${fmtDate(bk.date)}
 Waktu		: ${bk.startTime} s/d ${bk.endTime} WIB.
 User		: ${bk.applicantName} (${bk.department})
 Daftar Peserta	: ${bk.eventAttendees}
-Layout Ruangan	: ${bk.roomLayout}
+Layout Ruangan	: ${bk.roomLayout}${bk.roomLayoutImg ? ' (' + bk.roomLayoutImg + ')' : ''}
 Notes GA	: ${bk.gaNotes}
+Fasilitas Tidak Tersedia	: ${missingText(bk.missingFacilities)}
+${borrowedTextBlock(bk.borrowedItems, false)}
 
 \nMohon hadir beberapa menit sebelum waktu penggunaan agar proses check-in berjalan lancar. Jika Anda memerlukan perubahan jadwal, pembatalan, atau memiliki pertanyaan, silakan hubungi kami melalui layanan pelanggan.
 
@@ -2556,7 +3023,9 @@ Notes GA	: ${bk.gaNotes}
     fetchBookingsFromCloud();
   } catch(err) {
     console.error("Gagal menyimpan ke Firebase:", err);
-    el.innerHTML = `<div class="al al-err">❌ Gagal menyimpan. Pastikan URL Firebase sudah benar dan coba lagi.</div>`;
+    el.innerHTML = `<div class="al al-err">${err.message === 'BENTROK'
+  ? 'Jadwal ini sudah diambil atau sedang diproses orang lain. Silakan cek jadwal.'
+  : 'Gagal menyimpan. Periksa koneksi lalu coba lagi.'}</div>`;
   }
 }
 
@@ -2574,8 +3043,9 @@ function showSuccess(bk, rm) {
     `Waktu     : ${bk.startTime} - ${bk.endTime} WIB\n` +
     `Pemohon   : *${bk.applicantName}* (${bk.department})\n` +
     `Peserta   : ${bk.eventAttendees}\n` +
-    `Layout    : ${bk.roomLayout}\n` +
+    `Layout    : ${bk.roomLayout}${bk.roomLayoutImg ? ' → ' + bk.roomLayoutImg : ''}\n` +
     `Catatan GA: ${bk.gaNotes}\n` +
+    `${borrowedTextBlock(bk.borrowedItems, true)}\n` +
     `---------------------------------------\n` +
     `Mohon untuk segera diverifikasi oleh Tim GA. Terima kasih.`
   );
@@ -2612,7 +3082,7 @@ async function delBk(id) {
   if (!b || !currentUser || (currentUser.role !== 'admin' && currentUser.name !== b.applicantName)) {
     alert('Akses Ditolak!'); return;
   }
-  if (confirm('Hapus permanen berkas peminjaman ini?')) {
+  if (await uiConfirm('Berkas peminjaman ini akan dihapus permanen dan tidak bisa dikembalikan.', { title: 'Hapus Berkas?', okText: 'Ya, Hapus' })) {
     try {
       if (b._fbKey) await fbDelete(`bookings/${b._fbKey}`);
       bookings = bookings.filter(x => x.id !== id);
@@ -2715,8 +3185,8 @@ function viewPrint(id) {
   const facs = getFacs(rm);
   
   const phone = document.getElementById('f-phone')?.value.trim() || '-';
-  const layout = document.getElementById('f-layout')?.value || 'Sesuai Standar GA';
-  const gaNotes = document.getElementById('f-ganotes')?.value.trim() || '-';
+  const layout = b.roomLayout || 'Sesuai Standar GA';
+  const gaNotes = b.gaNotes || '-';
 
   document.getElementById('print-content').innerHTML = `
     <div class="ph" style="background: #ffffff; color: #141414; padding: 30px; border-bottom: 3px solid #141414; display: flex; align-items: center; gap: 20px;">
@@ -2798,11 +3268,19 @@ function viewPrint(id) {
         </tr>
         <tr>
           <td style="padding: 8px 10px; font-weight: 600; background: #f9f9f9; border: 1px solid #e0e0e0; color: #141414;">Tata Letak Meja/Kursi</td>
-          <td style="padding: 8px 10px; border: 1px solid #e0e0e0; color: #141414;"><b>Model: ${layout}</b></td>
+          <td style="padding: 8px 10px; border: 1px solid #e0e0e0; color: #141414;"><b>Model: ${layout}</b>${b.roomLayoutImg ? `<br><a href="${b.roomLayoutImg}" target="_blank" rel="noopener" style="color:#0071eb;font-size:12px;word-break:break-all;">${b.roomLayoutImg}</a>` : ''}</td>
         </tr>
         <tr>
           <td style="padding: 8px 10px; font-weight: 600; background: #f9f9f9; border: 1px solid #e0e0e0; color: #141414;">Catatan Khusus GA</td>
           <td style="padding: 8px 10px; border: 1px solid #e0e0e0; font-size: 13px; color:#555;"><i>${gaNotes}</i></td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; font-weight: 600; background: #f9f9f9; border: 1px solid #e0e0e0; color: #141414;">Pinjam Fasilitas Ruangan Lain</td>
+         <td style="padding: 8px 10px; border: 1px solid #e0e0e0; font-size: 13px; color:#555;">${borrowedHtml(b.borrowedItems)}</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px 10px; font-weight: 600; background: #f9f9f9; border: 1px solid #e0e0e0; color: #141414;">Fasilitas Tidak Tersedia (Dipinjam Lobby C)</td>
+          <td style="padding: 8px 10px; border: 1px solid #e0e0e0; font-size: 13px; color:#555;">${missingText(b.missingFacilities)}</td>
         </tr>
       </table>
 
@@ -2873,7 +3351,24 @@ function viewPrint(id) {
   go('print');
 }
 
-function openBF(rid) { selRoom = rid; go('book'); }
+async function openBF(rid) {
+  const room = rooms.find(r => r.id === rid);
+  if (!room) return;
+  if (room.isMaintenance) { selRoom = rid; go('book'); return; }   // ditangani initForm
+
+ 
+  // 2) Peringatan khusus Lobby C
+  if (room.isLobbyC) {
+    const pick = await showLobbyCWarning();
+    if (pick === 'other') { selRoom = null; exploreRoomsFirst(); return; }
+    if (pick !== 'continue') return;
+    lobbyCAck = true;
+  }
+
+  selRoom = rid;
+  go('book');
+  cekPinjamanTanggal();
+}
 
 function clearAllFilters() {
   if (document.getElementById('bsrch')) document.getElementById('bsrch').value = '';
@@ -2923,6 +3418,390 @@ function onRC() {
   }
   if (facList) {
     facList.innerHTML = rm ? getFacs(rm).map(f => `<label class="ck on"><span>✓ ${f}</span></label>`).join('') : '';
+  }
+  renderLobbyCBorrow();
+  toggleLobbyCLayout(rm);
+  checkLobbyCOnSelect(rm);   // <-- TAMBAHKAN
+}
+
+// ==========================================
+// LOBBY C: PINJAM FASILITAS DARI RUANGAN LAIN
+// ==========================================
+const LOBBYC_ITEMS = [
+  { key: 'tv',      label: 'TV',      icon: 'ti-device-tv',    match: ['tv', 'televisi'] },
+  { key: 'speaker', label: 'Speaker', icon: 'ti-speakerphone', match: ['speaker', 'sound'] },
+  { key: 'mic',     label: 'Mic',     icon: 'ti-microphone',   match: ['mic'] }
+];
+
+// Waktu pengembalian fasilitas (menit). Ubah angka ini kalau perlu.
+const LOAN_PRE_MIN  = 30;    // fasilitas diambil X menit SEBELUM acara Lobby C mulai
+const LOAN_POST_MIN = 60;   // fasilitas kembali X menit SETELAH acara Lobby C selesai
+
+function timeToMin(t) { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; }
+function minToTime(m) {
+  const v = Math.max(0, m);
+  const x = v % 1440;
+  return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') + (v >= 1440 ? ' (esok hari)' : '');
+}
+function loanWindow(b) {
+  return { start: timeToMin(b.startTime) - LOAN_PRE_MIN, end: timeToMin(b.endTime) + LOAN_POST_MIN };
+}
+
+function timeOverlap(s1, e1, s2, e2) { return s1 < e2 && e1 > s2; }
+
+// Cari nama fasilitas di ruangan yang cocok dengan kata kunci (misal "TV 55 Inch")
+function isFixedFacility(room, name) {
+  return Array.isArray(room.fixedFacilities) &&
+    room.fixedFacilities.some(x => String(x).trim().toLowerCase() === String(name).trim().toLowerCase());
+}
+
+// Fasilitas permanen (misal Speaker Auditorium) tidak pernah bisa dipinjam
+function findItemsInRoom(room, def) {
+  return [...new Set(getFacs(room).filter(f =>
+    !isFixedFacility(room, f) && def.match.some(m => f.toLowerCase().includes(m))))];
+}
+
+// Ruangan boleh dipinjam fasilitasnya jika: tidak maintenance, tidak ada booking
+// di jam itu, dan belum dipinjam booking Lobby C lain
+function isRoomFreeForLending(room, date, s, e) {
+  if (room.isMaintenance) return false;
+  if ((room.scheduledMaintenance || []).includes(date)) return false;
+  const ws = timeToMin(s) - LOAN_PRE_MIN, we = timeToMin(e) + LOAN_POST_MIN;
+  return !bookings.some(b => b.date === date && b.roomId === room.id &&
+    ws < timeToMin(b.endTime) && we > timeToMin(b.startTime));
+}
+
+function getNeighborLobbyEvents(date, s, e) {
+  const us = timeToMin(s), ue = timeToMin(e), max = LOAN_PRE_MIN + LOAN_POST_MIN;
+  return bookings
+    .filter(b => b.date === date && Array.isArray(b.borrowedItems) && b.borrowedItems.length)
+    .map(b => {
+      const before = us - timeToMin(b.endTime), after = timeToMin(b.startTime) - ue;
+      const pos = before >= 0 && before <= max ? 'sebelum' : after >= 0 && after <= max ? 'setelah' : '';
+      return { b, pos };
+    })
+    .filter(n => n.pos);
+}
+
+function estafetBanner(neighbors, lenders) {
+  if (!neighbors.length) return '';
+  const gagal = neighbors.flatMap(n => n.b.borrowedItems)
+    .filter(i => !lenders.some(r => r.id === i.roomId))
+    .map(i => escHtml(`${i.itemName || i.item} (${i.roomName})`));
+  return `<div class="loan-item">
+    Fasilitas berbingkai kuning <b>sudah dicentang otomatis</b> karena dipakai acara Lobby C sebelum/sesudah acara Anda. Hapus centang jika tidak diperlukan.
+    ${gagal.length ? `<br>❌ Tidak bisa dilanjutkan: ${[...new Set(gagal)].join(', ')}` : ''}
+  </div>`;
+}
+
+function getEstafetNotes(b) {
+  const max = LOAN_PRE_MIN + LOAN_POST_MIN;
+  const same = (x, y) => x.roomId === y.roomId && (x.itemName || x.item) === (y.itemName || y.item);
+  const others = bookings.filter(o => o.id !== b.id && o.date === b.date && Array.isArray(o.borrowedItems));
+  const notes = [];
+
+  (b.borrowedItems || []).forEach(i => {
+    const nama = `${i.itemName || i.item} (${i.roomName})`;
+    const prev = others.find(o => {
+      const gap = timeToMin(b.startTime) - timeToMin(o.endTime);
+      return gap >= 0 && gap <= max && o.borrowedItems.some(x => same(x, i));
+    });
+    const next = others.find(o => {
+      const gap = timeToMin(o.startTime) - timeToMin(b.endTime);
+      return gap >= 0 && gap <= max && o.borrowedItems.some(x => same(x, i));
+    });
+    if (prev) notes.push(`${nama}: TIDAK PERLU DIAMBIL, lanjutan dari "${prev.eventName}"`);
+    if (next) notes.push(`${nama}: JANGAN DIKEMBALIKAN, dipakai lagi untuk "${next.eventName}" pukul ${next.startTime}`);
+  });
+  return notes;
+}
+
+function estafetHtml(b) {
+  const notes = getEstafetNotes(b);
+  return notes.length ? notes.map(n => `🔁 ${escHtml(n)}`).join('<br>') : '-';
+}
+
+function borrowedText(list) {
+  if (!Array.isArray(list) || list.length === 0) return '-';
+  return list.map(i => `${i.itemName || i.item} (${i.roomName})`).join(', ');
+}
+
+// Kelompokkan barang pinjaman per ruangan asal
+function groupBorrowedByRoom(list) {
+  if (!Array.isArray(list) || list.length === 0) return [];
+  const map = {};
+  list.forEach(i => { (map[i.roomName || '-'] = map[i.roomName || '-'] || []).push(i); });
+  return Object.entries(map).map(([room, items]) => {
+    const counts = LOBBYC_ITEMS
+      .map(def => { const n = items.filter(x => x.item === def.label).length; return n ? `${def.label} ${n}` : ''; })
+      .filter(Boolean).join(', ') || `${items.length} barang`;
+    return { room, counts, names: items.map(x => x.itemName || x.item) };
+  });
+}
+
+// Versi teks (WhatsApp / email). wa=true memakai tanda *tebal* WhatsApp
+function borrowedTextBlock(list, wa = true) {
+  const g = groupBorrowedByRoom(list);
+  const head = wa ? '🔄 *Pinjam Fasilitas:*' : 'Pinjam Fasilitas:';
+  if (!g.length) return `${head} -`;
+  return head + '\n' + g.map(x =>
+    `${wa ? '📍' : '-'} ${wa ? '*' + x.room + '*' : x.room} — ${x.counts}\n` +
+    x.names.map(n => `    • ${n}`).join('\n')
+  ).join('\n');
+}
+
+// Versi HTML (surat cetak: dark=false, rekap layar gelap: dark=true)
+function borrowedHtml(list, dark = false) {
+  const g = groupBorrowedByRoom(list);
+  if (!g.length) return '-';
+  const c1 = dark ? '#fff' : '#141414', c2 = dark ? '#aaa' : '#666', c3 = dark ? '#ddd' : '#333';
+  return g.map(x => `
+    <div style="margin-bottom:8px;">
+      <b style="color:${c1};">📍 ${escHtml(x.room)}</b> <span style="color:${c2};">— ${escHtml(x.counts)}</span>
+      <ul style="margin:3px 0 0 18px;padding:0;color:${c3};">${x.names.map(n => `<li>${escHtml(n)}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+function collectBorrowedItems() {
+  return Array.from(document.querySelectorAll('.lobbyc-chk:checked')).map(c => {
+    const [roomId, itemKey, encodedName] = c.value.split('|');
+    const rm = rooms.find(r => r.id === roomId);
+    const def = LOBBYC_ITEMS.find(i => i.key === itemKey);
+    return {
+      roomId, roomName: rm ? rm.name : '-', itemKey,
+      item: def ? def.label : itemKey,
+      itemName: decodeURIComponent(encodedName)
+    };
+  });
+}
+
+// Daftar acara Lobby C yang meminjam fasilitas ruangan ini (yang belum dikembalikan)
+function getBorrowingsForRoom(rid, fromDate) {
+  const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+  return bookings
+    .filter(b => Array.isArray(b.borrowedItems) && b.date >= fromDate && b.borrowedItems.some(i => i.roomId === rid))
+    .filter(b => b.date > fromDate || loanWindow(b).end > nowMin)
+    .sort((a, b) => (a.date + a.startTime) > (b.date + b.startTime) ? 1 : -1)
+    .map(b => ({
+      event: b.eventName, date: b.date, start: b.startTime, end: b.endTime,
+      takenAt: minToTime(loanWindow(b).start),
+      returnAt: minToTime(loanWindow(b).end),
+      items: b.borrowedItems.filter(i => i.roomId === rid).map(i => i.itemName || i.item)
+    }));
+}
+
+function getLoanConflicts(rid, date, s, e) {
+  const us = timeToMin(s), ue = timeToMin(e);
+  return bookings
+    .filter(b => b.date === date && Array.isArray(b.borrowedItems) && b.borrowedItems.some(i => i.roomId === rid))
+    .filter(b => { const w = loanWindow(b); return us < w.end && ue > w.start; })
+    .sort((a, b) => a.startTime > b.startTime ? 1 : -1)
+    .map(b => {
+      const w = loanWindow(b);
+      return {
+        event: b.eventName, lobbyRoom: b.roomName, date: b.date, start: b.startTime, end: b.endTime,
+        takenAt: minToTime(w.start),
+        returnMin: w.end, returnAt: minToTime(w.end),
+        items: b.borrowedItems.filter(i => i.roomId === rid).map(i => i.itemName || i.item)
+      };
+    });
+}
+
+function missingText(list) {
+  if (!Array.isArray(list) || list.length === 0) return '-';
+  return list.map(x => `${x.name} (kembali ${x.returnAt})`).join(', ');
+}
+
+// ===== Peringatan Lobby C =====
+const LOBBYC_MIN_ATT = 100;
+let lobbyCAck = false;   // sudah menyetujui peringatan Lobby C untuk sesi form ini
+
+function showLobbyCWarning() {
+  return uiDialog({
+    type: 'lobby',
+    title: 'Lobby C Khusus Acara Besar',
+    html: `
+      <p style="margin-bottom:10px;">Lobby C diperuntukkan untuk <b>acara besar dengan minimal ${LOBBYC_MIN_ATT} peserta</b>.</p>
+      <p style="margin-bottom:10px;">Jika Anda memakai Lobby C, <b>maka segala fasilitas seperti TV, speaker, atau mic akan dipinjam dari ruangan lain</b> dan ruangan tersebut dapat digunakan tanpa fasilitas selama acara Lobby C berlangsung.</p>
+      <p>Jika acara Anda tidak terlalu besar, <b>sebaiknya gunakan ruangan lain</b>. Mohon pertimbangkan kembali.</p>`,
+    buttons: [
+      { id: 'other',    text: '<i class="ti ti-arrow-back-up"></i> Booking Ruangan Lain', cls: 'btn-sec' },
+      { id: 'continue', text: '<i class="ti ti-star-filled"></i> Booking Lobby C',       cls: 'btn-lobby' }
+    ]
+  });
+}
+
+function goToOtherRooms() {
+  selRoom = null;
+  lobbyCAck = false;
+  const sel = document.getElementById('f-room');
+  if (sel) { sel.disabled = false; sel.value = ''; onRC(); }
+  exploreRoomsFirst();
+}
+
+// Dipanggil dari onRC() saat user memilih Lobby C di dropdown form
+async function checkLobbyCOnSelect(rm) {
+  if (!rm || !rm.isLobbyC) { lobbyCAck = false; return; }
+  if (lobbyCAck) return;
+  const pick = await showLobbyCWarning();
+  if (pick === 'continue') { lobbyCAck = true; return; }
+  if (pick === 'other') { goToOtherRooms(); return; }
+  const sel = document.getElementById('f-room');   // ditutup tanpa memilih: batalkan pilihan
+  if (sel) { selRoom = null; sel.disabled = false; sel.value = ''; onRC(); }
+}
+
+const lobbyCUnchecked = new Set();  // centang otomatis yang dihapus user
+function rememberUncheck(c) {
+  if (c.checked) lobbyCUnchecked.delete(c.dataset.key);
+  else lobbyCUnchecked.add(c.dataset.key);
+}
+
+function renderLobbyCBorrow() {
+  const box = document.getElementById('lobbyc-box');
+  const list = document.getElementById('lobbyc-list');
+  if (!box || !list) return;
+
+  const target = rooms.find(r => r.id === document.getElementById('f-room').value);
+  if (!target || !target.isLobbyC) { box.style.display = 'none'; list.innerHTML = ''; return; }
+  box.style.display = 'block';
+
+  const date = document.getElementById('f-date').value;
+  const s = document.getElementById('f-start').value;
+  const e = document.getElementById('f-end').value;
+  if (!date || !s || !e || s >= e) {
+    list.innerHTML = `<div style="color:var(--muted);font-size:13px;">Isi tanggal, waktu mulai, dan waktu selesai terlebih dahulu.</div>`;
+    document.getElementById('lobbyc-count').innerHTML = '';
+    return;
+  }
+
+  // Hanya simpan centang manual, centang otomatis dihitung ulang
+  const prev = new Set(Array.from(document.querySelectorAll('.lobbyc-chk:checked'))
+    .filter(c => !c.dataset.auto).map(c => c.value));
+  const lenders = rooms.filter(r => !r.isLobbyC && isRoomFreeForLending(r, date, s, e));
+  const neighbors = getNeighborLobbyEvents(date, s, e);
+  let html = estafetBanner(neighbors, lenders);
+
+  LOBBYC_ITEMS.forEach(def => {
+    const opts = lenders.flatMap(r => findItemsInRoom(r, def).map(f => ({
+      r, f,
+      from: neighbors.filter(n => n.b.borrowedItems.some(i => i.roomId === r.id && (i.itemName || i.item) === f))
+    }))).sort((a, b) => b.from.length - a.from.length);
+
+    html += `<div style="margin-bottom:16px;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px;">
+        <i class="ti ${def.icon}"></i> ${def.label} (${opts.length} tersedia)
+      </div>`;
+
+    if (!opts.length) {
+      html += `<div style="font-size:12.5px;color:var(--muted);">Tidak ada ${def.label} yang tersedia pada jam ini.</div>`;
+    } else {
+      html += `<div class="ckg">` + opts.map(o => {
+        const val = `${o.r.id}|${def.key}|${encodeURIComponent(o.f)}`;
+        const auto = o.from.length > 0;
+        const key = `${date}|${val}`;
+        const checked = auto ? !lobbyCUnchecked.has(key) : prev.has(val);
+        const label = o.from.map(n => `Sudah dipakai di Lobby C acara ${n.pos}nya (${n.b.startTime}–${n.b.endTime})`).join('<br>');
+        return `<label class="ck ${auto ? 'ck-estafet' : ''}">
+          <input type="checkbox" class="lobbyc-chk" value="${val}" ${checked ? 'checked' : ''}
+            ${auto ? `data-auto="1" data-key="${key}"` : ''}
+            onchange="${auto ? 'rememberUncheck(this);' : ''}updateLobbyCCount()"
+            style="display:block;width:16px;height:16px;accent-color:var(--acc);">
+          <span>${escHtml(o.f)} — <b>${escHtml(o.r.name)}</b>${auto ? `<small>${label}</small>` : ''}</span>
+        </label>`;
+      }).join('') + `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  list.innerHTML = html;
+  updateLobbyCCount();
+}
+
+function getSafeLimits(rid, date, s, e) {
+  const blocks = bookings
+    .filter(b => b.date === date)
+    .flatMap(b => {
+      const out = [];
+      if (b.roomId === rid) out.push({ start: timeToMin(b.startTime), end: timeToMin(b.endTime) });
+      if ((b.borrowedItems || []).some(i => i.roomId === rid)) out.push(loanWindow(b));
+      return out;
+    })
+    .sort((a, b) => a.start - b.start);
+  const merged = [];
+  blocks.forEach(x => {
+    const last = merged[merged.length - 1];
+    if (last && x.start <= last.end) last.end = Math.max(last.end, x.end);
+    else merged.push({ ...x });
+  });
+  const hit = merged.filter(x => timeToMin(s) < x.end && timeToMin(e) > x.start);
+  return { from: hit[0].start, to: hit[hit.length - 1].end };
+}
+
+// Aturan minimal fasilitas pinjaman Lobby C: (1 TV atau 1 Speaker) DAN 1 Mic
+function checkLobbyCRequirement(items) {
+  const n = key => items.filter(i => i.itemKey === key).length;
+  const missing = [];
+  if (n('tv') + n('speaker') < 1) missing.push('minimal 1 TV atau 1 Speaker');
+  if (n('mic') < 1) missing.push('minimal 1 Mic');
+  return { ok: missing.length === 0, missing };
+}
+
+function updateLobbyCCount() {
+  const el = document.getElementById('lobbyc-count');
+  if (!el) return;
+  const all = Array.from(document.querySelectorAll('.lobbyc-chk'));
+  const checked = all.filter(c => c.checked);
+  const cnt = (arr, key) => arr.filter(c => c.value.split('|')[1] === key).length;
+  const picked = LOBBYC_ITEMS.map(def => {
+    const n = cnt(checked, def.key);
+    return n ? `${n} ${def.label}` : '';
+  }).filter(Boolean);
+
+  const req = checkLobbyCRequirement(collectBorrowedItems());
+  const availableEnough = (cnt(all, 'tv') + cnt(all, 'speaker')) >= 1 && cnt(all, 'mic') >= 1;
+
+  let html = picked.length ? `<div style="color:var(--acc);margin-bottom:4px;">✓ Dipilih: ${picked.join(', ')}</div>` : '';
+  if (req.ok) {
+    html += `<div style="color:var(--ok);">✓ Syarat minimal fasilitas terpenuhi.</div>`;
+  } else if (availableEnough) {
+    html += `<div style="color:var(--warn);">⚠️ Wajib dipilih: ${req.missing.join(' dan ')}.</div>`;
+  } else {
+    html += `<div style="color:#ff4a54;">❌ Fasilitas dari ruangan lain tidak mencukupi pada jam ini (${req.missing.join(' dan ')} tidak tersedia). Lobby C tidak dapat dibooking pada jam ini, silakan pilih jam lain.</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ===== Link layout Lobby C =====
+function isValidUrl(u) {
+  try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; }
+  catch (e) { return false; }
+}
+
+function previewLobbyCLayout() {
+  const input = document.getElementById('f-layout-lobbyc');
+  const box = document.getElementById('layout-lobbyc-preview');
+  if (!input || !box) return;
+  const v = input.value.trim();
+  if (!v) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'block';
+  if (!isValidUrl(v)) {
+    box.innerHTML = `<span style="font-size:12px;color:var(--warn);">⚠️ Link belum valid. Pastikan diawali https://</span>`;
+    return;
+  }
+  box.innerHTML = `<a href="${escHtml(v)}" target="_blank" rel="noopener" style="font-size:12.5px;color:#3392ff;font-weight:600;text-decoration:none;"><i class="ti ti-external-link"></i> Buka link untuk memastikan gambarnya benar</a>`;
+}
+
+// Lobby C: kolom link layout. Ruangan lain: dropdown biasa
+function toggleLobbyCLayout(rm) {
+  const isL = !!(rm && rm.isLobbyC);
+  const wrapL = document.getElementById('layout-lobbyc-wrap');
+  const wrapD = document.getElementById('layout-default-wrap');
+  if (!wrapL || !wrapD) return;
+  wrapL.style.display = isL ? 'flex' : 'none';
+  wrapD.style.display = isL ? 'none' : 'flex';
+  if (!isL) {
+    document.getElementById('f-layout-lobbyc').value = '';
+    previewLobbyCLayout();
   }
 }
 
@@ -2995,7 +3874,8 @@ let html = `
 
   rooms.forEach(r => {
     const isM = r.isMaintenance ? true : false;
-    const schedDates = r.scheduledMaintenance || [];
+    const hariIni = new Date().toLocaleDateString('en-CA'); // tanggal lokal
+const schedDates = (r.scheduledMaintenance || []).filter(d => d >= hariIni).sort();
     
     html += `
       <div style="background:#262626; border:1px solid var(--bdr2); padding:14px; border-radius:12px; display:flex; flex-direction:column; gap:10px;">
@@ -3064,7 +3944,7 @@ async function deleteBulletinAction(fbKey) {
     alert('Data pengumuman tidak valid.');
     return;
   }
-  if (confirm('Hapus pengumuman ini secara permanen? Tindakan ini tidak dapat dibatalkan.')) {
+  if (await uiConfirm('Pengumuman ini akan dihapus permanen dan tidak bisa dibatalkan.', { title: 'Hapus Pengumuman?', okText: 'Ya, Hapus' })) {
     try {
       await fbDelete(`bulletins/${fbKey}`);
       bulletins = bulletins.filter(b => b._fbKey !== fbKey);
@@ -3184,7 +4064,7 @@ async function removeScheduledMaintenanceAction(roomId, targetDate) {
   const targetRoom = rooms.find(r => r.id === roomId);
   if (!targetRoom || !targetRoom.scheduledMaintenance) return;
 
-  if (confirm(`Buka kembali akses booking untuk tanggal ${targetDate}?`)) {
+  if (await uiConfirm(`Akses booking untuk tanggal ${targetDate} akan dibuka kembali.`, { title: 'Hapus Lock Maintenance?', okText: 'Ya, Buka Kembali', danger: false })) {
     targetRoom.scheduledMaintenance = targetRoom.scheduledMaintenance.filter(d => d !== targetDate);
 
     try {
@@ -3213,6 +4093,28 @@ function saveWhatsAppConfig() {
     .catch(() => alert('Gagal menyimpan ke server.'));
 }
 
+// Perkecil foto di browser sebelum diunggah (maks sisi terpanjang 1280px, JPEG kualitas 80%)
+function compressImage(file, maxSize = 1280, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File bukan gambar yang valid'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 async function saveMasterRoomAction() {
   const name = document.getElementById('m-room-name').value.trim();
   const loc = document.getElementById('m-room-loc').value.trim();
@@ -3222,6 +4124,7 @@ async function saveMasterRoomAction() {
   const fileInput = document.getElementById('m-room-file');
   const hiddenImg = document.getElementById('m-room-img-hidden').value;
 const isHybridRoom = document.getElementById('m-room-hybrid').checked;
+const isLobbyCRoom = document.getElementById('m-room-lobbyc').checked;
   if (!name || !loc || !cap || !floor || !facInput) {
     alert('Mohon lengkapi seluruh field data master yang wajib!');
     return;
@@ -3229,6 +4132,14 @@ const isHybridRoom = document.getElementById('m-room-hybrid').checked;
 
   const facArray = facInput.split(',').map(f => f.trim()).filter(f => f !== '');
   
+  const fixedArray = (document.getElementById('m-room-fixed')?.value || '')
+    .split(',').map(f => f.trim()).filter(f => f !== '');
+  const unknownFixed = fixedArray.filter(x => !facArray.some(f => f.toLowerCase() === x.toLowerCase()));
+  if (unknownFixed.length) {
+    alert('Mohon periksa: fasilitas permanen "' + unknownFixed.join(', ') + '" tidak sama persis dengan daftar Fasilitas Penunjang.');
+    return;
+  }
+
   const readAsBase64 = (file) => {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -3237,22 +4148,30 @@ const isHybridRoom = document.getElementById('m-room-hybrid').checked;
     });
   }; 
 
-  let finalImageUrl = hiddenImg || 'default_room.png';
+     let finalImageUrl = hiddenImg || 'default_room.png';
 
   if (fileInput && fileInput.files.length > 0) {
     const file = fileInput.files[0];
-    if (file.size > 5250000) { 
-      alert('Ukuran gambar terlalu besar! Maksimal 500KB. Kompres foto Anda terlebih dahulu.');
+    if (file.size > 15 * 1024 * 1024) {
+      alert('Gagal: ukuran foto terlalu besar (maksimal 15 MB).');
       return;
     }
-    const localBase64 = await readAsBase64(file);
-    alert('⏳ Sedang mengunggah foto ruangan ke server cloud...');
-    finalImageUrl = await uploadToCloudinary(localBase64);
+    const loadingToast = showToast('Mengompres & mengunggah foto ruangan...', 'loading', 0);
+    try {
+      const compressed = await compressImage(file);
+      finalImageUrl = await uploadToCloudinary(compressed);
+    } catch (err) {
+      hideToast(loadingToast);
+      alert('Gagal mengunggah foto. Periksa koneksi internet lalu coba lagi.');
+      return;
+    }
+    hideToast(loadingToast);
   }
 
   const targetId = editId || 'r' + Date.now();
   const targetRoomData = {
     id: targetId,
+    order: rooms.find(x => x.id === editId)?.order ?? rooms.length,
     name: name,
     location: loc,
     capacity: cap,
@@ -3260,6 +4179,8 @@ const isHybridRoom = document.getElementById('m-room-hybrid').checked;
     facilities: facArray,
     image: finalImageUrl,
 isHybrid: isHybridRoom,
+isLobbyC: isLobbyCRoom,
+    fixedFacilities: fixedArray,
     description: rooms.find(x => x.id === editId)?.description || 'Ruang pertemuan operasional.'
   };
 
@@ -3439,6 +4360,28 @@ document.getElementById('f-room')?.addEventListener('change', function() {
   if (alertEl.innerHTML.includes('MAINTENANCE')) alertEl.innerHTML = '';
 });
 
+['f-date', 'f-start', 'f-end'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', renderLobbyCBorrow);
+});
+
+// Semua pesan merah/kuning di form booking otomatis jadi pop-up tengah layar
+(function () {
+  const fa = document.getElementById('form-alert');
+  if (!fa) return;
+  new MutationObserver(() => {
+    const al = fa.querySelector('.al-err, .al-warn');
+    if (!al || al.textContent.includes('⏳')) return;   // pesan "memproses" tetap inline
+    const isErr = al.classList.contains('al-err');
+    const html = al.innerHTML.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
+    fa.innerHTML = '';
+    uiDialog({
+      type: isErr ? 'error' : 'warning',
+      title: isErr ? 'Booking Tidak Dapat Diproses' : 'Mohon Periksa Kembali',
+      html
+    });
+  }).observe(fa, { childList: true });
+})();
+
 function startEditMasterRoom(id) {
   editId = id;
   renderAdminMasterRooms();
@@ -3450,7 +4393,7 @@ function cancelEditMasterRoom() {
 }
 
 async function deleteMasterRoom(id) {
-  if (confirm('Hapus master ruangan ini?')) {
+  if (await uiConfirm('Master ruangan ini akan dihapus permanen.', { title: 'Hapus Ruangan?', okText: 'Ya, Hapus' })) {
     try {
       await fbDelete(`rooms_data/${id}`);
       rooms = rooms.filter(r => r.id !== id);
@@ -3567,9 +4510,12 @@ function generateRecapContent() {
             <span>📍 Ruangan</span> <span>: <b style="color: #fff;">${b.roomName}</b></span>
             <span>👤 PIC</span> <span>: ${b.applicantName} (${b.department})</span>
             <span>👥 Jumlah Peserta</span> <span>: <b style="color: #fff;">${b.participantCount || '-'} Orang</b></span>
-<span>📋 Detail Peserta</span> <span>: ${b.eventAttendees || '-'}</span>
-            <span>🪑 Layout</span> <span>: <b style="color: #fff;">${b.roomLayout || '-'}</b></span>
+            <span>📋 Detail Peserta</span> <span>: ${b.eventAttendees || '-'}</span>
+            <span>🪑 Layout</span> <span>: <b style="color: #fff;">${b.roomLayout || '-'}</b>${b.roomLayoutImg ? ` <a href="${b.roomLayoutImg}" target="_blank" rel="noopener" style="color:#3392ff;font-size:12px;">(lihat gambar)</a>` : ''}</span>
             <span>📝 Notes GA</span> <span>: <i style="color: var(--warn); font-weight: 600;">${b.gaNotes || '-'}</i></span>
+            <span>🔄 Pinjam Fasilitas</span> <div>${borrowedHtml(b.borrowedItems, true)}</div>
+            <span>🔁 Fasilitas Lanjutan</span> <div style="color:var(--warn);font-weight:600;">${estafetHtml(b)}</div>
+            <span>❌ Fasilitas Tidak Tersedia</span> <span>: <b style="color:#fff;">${missingText(b.missingFacilities)}</b></span>
           </div>
         </div>
       `;
@@ -3580,42 +4526,69 @@ function generateRecapContent() {
   contentDiv.dataset.raw = JSON.stringify({titleText, events: filtered});
 }
 
+// Gabungkan barang per ruangan: "- Lounge B: TV, Mic"
+function waByRoom(items) {
+  const map = {};
+  items.forEach(i => (map[i.roomName] = map[i.roomName] || []).push(i.itemName || i.item));
+  return Object.entries(map).map(([room, list]) => `- ${room}: ${list.join(', ')}`).join('\n');
+}
+
+function waTugasGA(b) {
+  const items = b.borrowedItems || [];
+  if (!items.length) return '';
+  const max = LOAN_PRE_MIN + LOAN_POST_MIN;
+  const same = (x, y) => x.roomId === y.roomId && (x.itemName || x.item) === (y.itemName || y.item);
+  const usedNear = (item, before) => bookings.some(o => {
+    if (o.id === b.id || o.date !== b.date) return false;
+    const gap = before
+      ? timeToMin(b.startTime) - timeToMin(o.endTime)
+      : timeToMin(o.startTime) - timeToMin(b.endTime);
+    return gap >= 0 && gap <= max && (o.borrowedItems || []).some(x => same(x, item));
+  });
+
+  const ambil   = items.filter(i => !usedNear(i, true));
+  const sudah   = items.filter(i => usedNear(i, true));
+  const tahan   = items.filter(i => usedNear(i, false));
+  const kembali = items.filter(i => !usedNear(i, false));
+  const w = loanWindow(b);
+
+  const bagian = (judul, list) => list.length ? `\n${judul}\n${waByRoom(list)}\n` : '';
+  return bagian(`📤 *AMBIL pukul ${minToTime(w.start)}*`, ambil)
+       + bagian('✅ *SUDAH di Lobby C (tidak perlu diambil)*', sudah)
+       + bagian('⛔ *TAHAN di Lobby C (dipakai acara berikutnya)*', tahan)
+       + bagian(`📥 *KEMBALIKAN pukul ${minToTime(w.end)}*`, kembali);
+}
+
 function copyRecapToWA() {
   const contentDiv = document.getElementById('rekap-content');
   if (!contentDiv || !contentDiv.dataset.raw) return;
-  
   const data = JSON.parse(contentDiv.dataset.raw);
-  if (data.events.length === 0) {
-    alert("Maaf, tidak ada jadwal untuk disalin pada rentang tanggal ini.");
-    return;
-  }
+  if (!data.events.length) { alert('Maaf, tidak ada jadwal untuk disalin.'); return; }
 
-  let text = `*${data.titleText}*\n==========================\n\n`;
+  let text = `*${data.titleText}*\n`;
   let lastDate = '';
-  
+
   data.events.forEach(b => {
     if (b.date !== lastDate) {
-      text += `*📅 ${fmtDate(b.date)}*\n\n`;
+      text += `\n📅 *${fmtDate(b.date).toUpperCase()}*\n`;
       lastDate = b.date;
     }
-    text += `🔹 *${b.eventName}*\n`;
-    text += `⏰ Waktu: ${b.startTime} - ${b.endTime} WIB\n`;
-    text += `📍 Ruangan: ${b.roomName}\n`;
-    text += `👤 PIC: ${b.applicantName} (${b.department})\n`;
-    text += `👥 Jml Peserta: ${b.participantCount || '-'} Orang\n`;
-    text += `📋 Detail Peserta: ${b.eventAttendees || '-'}\n`;
-    text += `🪑 Layout: ${b.roomLayout || '-'}\n`;
-    text += `📝 Notes GA: _${b.gaNotes || '-' }_\n`;
-    text += `--------------------------\n`;
+    text += `\n━━━━━━━━━━━━\n`;
+    text += `*${b.startTime}-${b.endTime} | ${b.roomName}*\n`;
+    text += `♦️ *${b.eventName.trim()}*\n`;
+    text += `PIC: ${b.applicantName} (${b.department})\n`;
+    text += `(${b.participantCount || '-'} orang)\n`;
+    if (b.eventAttendees && b.eventAttendees !== '-') text += `Peserta: ${b.eventAttendees}\n`;
+    text += `Layout: ${b.roomLayout || '-'}\n`;
+    if (b.roomLayoutImg) text += `${b.roomLayoutImg}\n`;
+    if (b.gaNotes && b.gaNotes !== '-') text += `Catatan: _${b.gaNotes}_\n`;
+    if (b.missingFacilities?.length) text += `⚠️ Tanpa: ${missingText(b.missingFacilities)}\n`;
+    text += waTugasGA(b);
   });
 
-  text += `\n_Di-generate otomatis oleh Sistem RuangKita_`;
-
-  navigator.clipboard.writeText(text).then(() => {
-    alert('✅ Format rekap WA berhasil disalin ke Clipboard!\n\nSilakan buka grup WhatsApp tim logistik GA Anda, lalu klik kanan > Paste (Tempel) atau tekan CTRL+V.');
-  }).catch(err => {
-    alert('Gagal menyalin format: ', err);
-  });
+  navigator.clipboard.writeText(text)
+    .then(() => alert('✅ Rekap berhasil disalin. Tempel di grup WhatsApp GA.'))
+    .catch(() => alert('Gagal menyalin rekap.'));
 }
 
 // ==========================================
@@ -3827,6 +4800,114 @@ function clearRegSignature() {
   if (regCtx) regCtx.clearRect(0, 0, regCanvas.width, regCanvas.height);
   regHasDrawn = false;
 }
+
+// Tombol lihat/sembunyikan password
+['log-pass', 'reg-pass'].forEach(id => {
+  const input = document.getElementById(id);
+  const wrap = document.createElement('div');
+  wrap.style.position = 'relative';
+  input.before(wrap);
+  wrap.appendChild(input);
+  input.style.paddingRight = '44px';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.title = 'Lihat password';
+  btn.innerHTML = '<i class="ti ti-eye"></i>';
+  btn.style.cssText = 'position:absolute;right:8px;top:0;bottom:0;background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;';
+  btn.onclick = () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.innerHTML = `<i class="ti ${show ? 'ti-eye-off' : 'ti-eye'}"></i>`;
+  };
+  wrap.appendChild(btn);
+});
+
+// Link lupa password
+const lupa = document.createElement('a');
+lupa.href = '#';
+lupa.textContent = 'Lupa password?';
+lupa.style.cssText = 'color:var(--acc);font-size:13px;font-weight:700;text-decoration:none;text-align:right;';
+lupa.onclick = async e => {
+  e.preventDefault();
+  const email = document.getElementById('log-email').value.trim().toLowerCase();
+  if (!email) { showToast('Isi kolom email terlebih dahulu.', 'warning'); return; }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showToast('Jika email terdaftar, link reset password akan dikirim. Cek juga folder Spam.', 'success', 7000);
+  } catch (err) {
+    showToast('Gagal mengirim link. Periksa format email dan koneksi internet.', 'error');
+  }
+};
+document.getElementById('log-pass').closest('.fg').appendChild(lupa);
+
+// Cegah klik ganda
+const submitAsli = submit;
+let sedangKirim = false;
+submit = async function () {
+  if (sedangKirim) return;
+  sedangKirim = true;
+  try { await submitAsli(); } finally { sedangKirim = false; }
+};
+
+// Cegah bentrok: antre, cek ulang, baru simpan
+async function simpanTanpaBentrok(bk) {
+  const kunci = firebase.database().ref(`booking_locks/${bk.roomId}/${bk.date}`);
+  const hasil = await kunci.transaction(
+    t => (t && Date.now() - t < 30000) ? undefined : Date.now(), undefined, false);
+  if (!hasil.committed) throw new Error('BENTROK');
+  try {
+    const data = await fbGet('bookings');
+    const bentrok = Object.values(data || {}).some(b => b && b.roomId === bk.roomId &&
+      b.date === bk.date && bk.startTime < b.endTime && bk.endTime > b.startTime);
+    if (bentrok) throw new Error('BENTROK');
+    return await fbPost('bookings', bk);
+  } finally {
+    await kunci.remove();
+  }
+}
+
+// Peringatan pinjaman Lobby C hanya untuk tanggal yang dipilih
+async function cekPinjamanTanggal() {
+  const rid = document.getElementById('f-room').value;
+  const dateEl = document.getElementById('f-date');
+  const date = dateEl.value;
+  if (!rid || !date) return;
+
+  const now = new Date();
+  const hariIni = now.toLocaleDateString('en-CA');
+  const menitKini = now.getHours() * 60 + now.getMinutes();
+
+  const daftar = bookings
+    .filter(b => b.date === date && (b.borrowedItems || []).some(i => i.roomId === rid))
+    .filter(b => date !== hariIni || loanWindow(b).end > menitKini)
+    .sort((a, b) => a.startTime > b.startTime ? 1 : -1);
+  if (!daftar.length) return;
+
+  const rows = daftar.map(b => `
+    <div class="loan-item">
+      📌 <b>${escHtml(b.eventName)}</b><br>
+      📅 ${fmtDate(b.date)} &nbsp; ⏰ ${b.startTime}–${b.endTime} WIB<br>
+      🔄 Fasilitas diambil: <b>${escHtml(b.borrowedItems.filter(i => i.roomId === rid).map(i => i.itemName || i.item).join(', '))}</b><br>
+      📤 Diambil: <b>${minToTime(loanWindow(b).start)} WIB</b><br>
+      ✅ Kembali ke ruangan: <b>${minToTime(loanWindow(b).end)} WIB</b>
+    </div>`).join('');
+
+  const pick = await uiDialog({
+    type: 'warning',
+    title: 'Fasilitas Dipinjam Acara Lobby C',
+    html: `<p style="margin-bottom:12px;">Pada tanggal ini, fasilitas ruangan dipinjam untuk acara Lobby C:</p>${rows}`,
+    buttons: [
+      { id: 'ganti', text: 'Ganti Tanggal', cls: 'btn-sec' },
+      { id: 'lanjut', text: 'Lanjut Booking', cls: 'btn-pri' }
+    ]
+  });
+  if (pick === 'ganti') { dateEl.value = ''; renderLobbyCBorrow(); }
+}
+
+['f-date', 'f-room'].forEach(id =>
+  document.getElementById(id).addEventListener('change', cekPinjamanTanggal));
+  
 </script>
 </body>
 </html>
