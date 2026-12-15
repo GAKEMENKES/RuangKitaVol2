@@ -697,6 +697,31 @@ body {
   .rc-tooltip{display:none}
 }
 
+/* Perbaikan menu Pusat Bantuan */
+.help-grid{grid-template-columns:minmax(200px,1fr) 3fr}
+.help-nav{min-width:0;overflow-x:hidden;max-height:420px;overflow-y:auto}
+.help-nav-btn{white-space:normal;line-height:1.35;word-break:break-word}
+.help-nav-btn i{flex-shrink:0}
+.help-content-area{min-width:0}
+
+@media (max-width:768px){
+  #modal-pusat-bantuan .modal{padding:18px 16px;max-height:92vh;overflow-y:auto;border-radius:20px}
+  .help-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}
+  .help-nav{
+    flex-direction:row !important;
+    overflow-x:auto;overflow-y:hidden;max-height:none;
+    border-right:none;border-bottom:1px solid var(--bdr2);
+    padding:0 0 12px;gap:8px;
+    scrollbar-width:none;
+  }
+  .help-nav::-webkit-scrollbar{display:none}
+  .help-nav-btn{
+    flex:0 0 auto;white-space:nowrap;
+    padding:8px 14px;border-radius:999px;font-size:12.5px;
+  }
+  .help-content-pane{max-height:none}
+}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1123,6 +1148,7 @@ body {
         <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-wa')"><i class="ti ti-brand-whatsapp"></i> Hubungi Admin GA</button>
  <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-Document')"><i class="ti ti-file-text"></i> Panduan SOP Penggunaan Ruangan</button>
         <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-web')"><i class="ti ti-device-laptop"></i> Panduan Web</button>
+        <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-lobbyc')"><i class="ti ti-star"></i> Panduan Lobby C</button>
         <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-mic')"><i class="ti ti-microphone"></i> Panduan Mic</button>
         <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-vtron')"><i class="ti ti-device-tv"></i> Panduan Videotron</button>
         <button class="help-nav-btn" onclick="switchHelpTab(event, 'pane-tv')"><i class="ti ti-screen-share"></i> Panduan TV Room</button>
@@ -1177,6 +1203,19 @@ body {
       </a>
     </div>
   </div>
+
+<!-- PANE: PANDUAN BOOKING LOBBY C -->
+<div class="help-content-pane" id="pane-lobbyc">
+  <h4>⭐ Dokumen Prosedur & Aturan Booking Lobby C</h4>
+  <div style="background: #262626; border: 1px solid var(--bdr2); padding: 25px; border-radius: 12px; text-align: center; margin-top: 15px;">
+    <i class="ti ti-file-type-pdf" style="font-size: 48px; color: var(--acc); display: block; margin-bottom: 12px;"></i>
+    <p style="font-size: 14px; font-weight: 600; margin-bottom: 6px;">Prosedur & Aturan Booking Lobby C</p>
+    <p style="font-size: 12px; color: var(--muted); margin-bottom: 20px;">Format: PDF • Kategori: Ruangan Acara Besar</p>
+    <a href="Prosedur_dan_Aturan_Booking_Lobby_C.pdf" target="_blank" class="btn-pri" style="text-decoration: none; display: inline-flex; justify-content: center; width: 100%; max-width: 250px;">
+      <i class="ti ti-external-link"></i> Buka File PDF Panduan
+    </a>
+  </div>
+</div>
 
   <!-- PANE: PANDUAN MENYALAKAN MIC -->
   <div class="help-content-pane" id="pane-mic">
